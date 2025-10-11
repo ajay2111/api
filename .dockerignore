@@ -1,0 +1,10 @@
+.git/
+*.pyc
+__pychache__/
+.idea
+.vscode
+.venv
+venv/
+*.log
+staticfiles/
+.envs/*
