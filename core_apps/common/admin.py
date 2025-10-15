@@ -5,7 +5,7 @@ from .models import ContentView
 # Register your models here.
 
 
-@admin.register(ContentView):
+@admin.register(ContentView)
 class ContentViewAdmin(admin.ModelAdmin):
     list_display = ["content_object", "user", "viewer_ip", "created_at"]
 

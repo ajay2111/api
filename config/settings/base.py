@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 import cloudinary
 import os
 
+from datetime import timedelta
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 
@@ -204,3 +206,86 @@ cloudinary.config(
     api_secret = os.getenv('CLOUDINARY_API_SECRET'),
     secure = True
 )
+
+
+
+COOKIE_NAME = "access"
+COOKIE_SECURE = getenv("COOKIE_SECURE", "True") == "True"
+COOKIE_HTTPONLY = True
+COOKIE_PATH = "/"
+COOKIE_SAMESITE = "Lax" 
+
+
+REST_FRAMEWORK = {
+    # Default authentication system
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "core_apps.common,cookie_auth.CookieAuthentication",
+    ],
+
+    # Default permission (you can change it per view)
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+
+    # Pagination setup
+    "DEFAULT_PAGINATION_CLASS": ("rest_framework.pagination.PageNumberPagination",),
+
+    "DEFAULT_FILTER_BACKENDS":[
+        "django_filters.rest_framework.DjangoFilterBackend",
+    ],
+    "PAGE_SIZE": 10,
+
+    # Throttling (optional for rate limiting)
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.AnonRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "user": "500/day",
+        "anon": "100/day",
+    },
+}
+
+
+SIMPLE_JWT = {
+    "SIGNING_KEY":getenv("SIGNING_KEY"), 
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": False,
+    "USER_ID_FIELD" : "id",
+    "USER_ID_CLAIM" : "user_id",
+}
+
+DJOSER = {
+    "USER_ID_FIELD" : "id",
+    "LOGIN_FIELD": "email",
+    "TOKEN_MODEL" : None,
+    
+    "USER_CREATE_PASSWORD_RETYPE": True,
+    "SEND_CONFIRMATION_EMAIL": True,
+    "PASSWORD_CHANGED_EMAIL_CONFIRMATION": False,
+    "PASSWORD_RESET_CONFIRM_RETYPE" : True,
+    "USERNAME_CHANGED_EMAIL_CONFIRMATION": False,
+    "PASSWORD_RESET_CONFIRM_URL": "password/reset/confirm/{uid}/{token}",
+    "SET_PASSWORD_RETYPE": True,
+    "PASSWORD_RESET_SHOW_EMAIL_NOT_FOUND": True,
+    "ACTIVATION_URL": "activate/{uid}/{token}",
+    "SEND_ACTIVATION_EMAIL": False,  # Set True if using email activation
+    "SOCIAL_AUTH_ALLOWED_REDIRECT_URIS" : getenv("REDIRECT_URIS", "").split(","),
+    
+    "SERIALIZERS": {
+        "user_create": "core_apps.users.serializers.CreateUserSerializer",  # your custom serializer path
+        "user": "core_apps.users.serializers.CreateUserSerializer",
+        "current_user": "core_apps.users.serializers.CreateUserSerializer",
+    },
+}
+
+
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.getenv("GOOGLE_CLIENT_ID")          # Client ID from Google Cloud Console
+SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")   # Client Secret
+
+SOCIAL_AUTH_GOOGLE_OAUTH2_SCOPE = [
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile", "openid",
+]
+SOCIAL_AUTH_GOOGLE_OAUTH2_EXTRA_DATA = ["first_name", "last_name"]
