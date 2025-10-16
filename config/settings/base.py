@@ -57,6 +57,7 @@ LOCAL_APPS = [
     "core_apps.posts",
     "core_apps.ratings",
     "core_apps.issues",
+    "core_apps.apartments",
 
 ]
 
@@ -194,6 +195,10 @@ CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 
 CELERY_WORKER_SEND_TASK_EVENTS = True
 
+CELERY_BEAT_SCHEDULER = {
+    "update-reputations-every-day":{"task":"update_all_reputation"}
+}
+
 
 CLOUD_NAME=getenv("your_cloud_name")
 CLOUDINARY_API_KEY=getenv("your_api_key")
@@ -275,8 +280,7 @@ DJOSER = {
     
     "SERIALIZERS": {
         "user_create": "core_apps.users.serializers.CreateUserSerializer",  # your custom serializer path
-        "user": "core_apps.users.serializers.CreateUserSerializer",
-        "current_user": "core_apps.users.serializers.CreateUserSerializer",
+        "current_user": "core_apps.users.serializers.CustomUserSerializer",
     },
 }
 
